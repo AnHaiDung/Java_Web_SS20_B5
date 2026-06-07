@@ -1,0 +1,75 @@
+### 1. Login thanh cong, copy accessToken va refreshToken tu response
+POST http://localhost:8080/api/concert/auth/login
+Content-Type: application/json
+
+{
+  "email": "fan@example.com",
+  "password": "123456"
+}
+
+### Bien token de dan thu cong sau khi login
+@accessToken = paste_access_token_here
+@refreshToken = paste_refresh_token_here
+
+### 2. Xem ve kha dung, response duoc gom nhom theo ten concert
+GET http://localhost:8080/api/concert/tickets/available
+
+### 3. Checkout khi QR mock dang hoat dong: status SUCCESS va co qrCodeUrl
+POST http://localhost:8080/api/concert/bookings/checkout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "ticketCategoryId": 1,
+      "quantity": 2
+    },
+    {
+      "ticketCategoryId": 2,
+      "quantity": 1
+    }
+  ]
+}
+
+### 4. Test QR loi:
+### Doi qr.service.url trong application.properties thanh http://localhost:9999, restart app, login lai roi goi request nay.
+### Ket qua mong doi: order van duoc luu, qrCodeUrl = null, status = PENDING_QR
+POST http://localhost:8080/api/concert/bookings/checkout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "ticketCategoryId": 3,
+      "quantity": 1
+    }
+  ]
+}
+
+### 5. Refresh access token
+POST http://localhost:8080/api/concert/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 6. Logout, tat ca session/token dang hieu luc cua fan se bi revoke bang Stream API
+POST http://localhost:8080/api/concert/auth/logout
+Authorization: Bearer {{accessToken}}
+
+### 7. Dung access token cu goi checkout, ket qua mong doi: 401
+POST http://localhost:8080/api/concert/bookings/checkout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "ticketCategoryId": 1,
+      "quantity": 1
+    }
+  ]
+}
